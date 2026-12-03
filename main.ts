@@ -61,6 +61,13 @@ mkdirSync(OUT_DIR, { recursive: true });
 copyFileSync(SRC, DEST);
 chmodSync(DEST, 0o644);
 
+// A copy that lands short (disk full, killed mid-write) must not pass as
+// the entry: read the copy back and compare it with the source bytes.
+const copied = readFileSync(DEST);
+if (!copied.equals(bytes)) {
+  refusals.push(`copy to ${DEST} does not match entry.png (${copied.length} of ${bytes.length} bytes)`);
+}
+
 if (refusals.length > 0) {
   for (const line of refusals) console.error(`refusal: ${line}`);
 } else if (size !== null) {
